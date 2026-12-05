@@ -272,8 +272,8 @@ async function pickStudent(no){$('#numGrid').classList.add('busy');try{cur=await
 function studentName(){return(CFG.roster||{})[cur.no]||''}
 function callName(){const n=studentName();if(!n)return`${cur.no}번 친구`;const g=n.length>=3?n.slice(1):n;const c=g.charCodeAt(g.length-1);const jong=c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28:0;return g+(jong?'아':'야')}
 function unitStatus(u){const U=cur.units[u],g=U.game;
-  if(U.phase===1||U.phase===2){const S=U.step;return`STEP ${U.phase} 하는 중 · ${S?S.i:0}/${S?S.list.length:STEP_N[U.phase]}문제`}
-  if(U.phase===3)return`STEP 3 · ${U.last?GAMES[U.last].n+' 하는 중':'게임 고르는 중'}`;
+  if(U.phase===1||U.phase===2){const S=U.step;return`${U.phase}단계 하는 중 · ${S?S.i:0}/${S?S.list.length:STEP_N[U.phase]}문제`}
+  if(U.phase===3)return`3단계 · ${U.last?GAMES[U.last].n+' 하는 중':'게임 고르는 중'}`;
   return U.sessions.length?'새 모험을 시작할 수 있어요':'아직 시작하지 않았어요'}
 function renderUnits(){
   $('#tbName').textContent=`${cur.no}번 ${studentName()}`.trim();setUnitLabel(null);
@@ -322,7 +322,7 @@ function openMe(){show('me');$('#tbUnit').textContent='내 기록';$('#meHello')
     const c=document.createElement('div');c.className='pp mecard';
     c.innerHTML=`<h3>${UNAME[u]}</h3><p class="st" style="margin:0">최근 ${r.length}문제 정확도 <b>${acc==null?'—':acc+'%'}</b></p>
       <h4>날마다 푼 문제</h4>${days.length?`<div class="mebars">${days.map(d=>{const v=U.daily[d];return`<div><em>${v[0]}</em><i style="height:${Math.round(v[0]/mx*70)}px"></i><small>${+d.slice(8)}</small></div>`}).join('')}</div>`:'<p class="st" style="margin:0">아직 기록이 없어요</p>'}
-      <h4>도전 문제 점수 변화</h4>${ses.length?`<div class="mebars">${ses.map(x=>`<div><em>${x.s2[0]}</em><i class="s2" style="height:${Math.round(x.s2[0]/(x.s2[1]||6)*70)}px"></i><small>${+x.d.slice(8)}</small></div>`).join('')}</div>`:'<p class="st" style="margin:0">STEP 2를 마치면 점수가 쌓여요</p>'}
+      <h4>도전 문제 점수 변화</h4>${ses.length?`<div class="mebars">${ses.map(x=>`<div><em>${x.s2[0]}</em><i class="s2" style="height:${Math.round(x.s2[0]/(x.s2[1]||6)*70)}px"></i><small>${+x.d.slice(8)}</small></div>`).join('')}</div>`:'<p class="st" style="margin:0">2단계를 마치면 점수가 쌓여요</p>'}
       ${pets}<h4>게임 기록</h4><div class="melist">${games}</div>`;box.appendChild(c)})}
 function drawUnitIcon(cv,u){const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
   if(u==='add'){x.fillStyle='#4e9f4f';x.fillRect(0,0,48,36);x.fillStyle='#5a5672';x.fillRect(12,0,24,36);x.fillStyle='#e9e4ff';x.fillRect(23,2,2,6);x.fillRect(23,16,2,6);x.fillRect(23,30,2,6);drawSpr(x,'car',19,20,1,{m:'#ff6f59'});drawSpr(x,'tree',1,4,1)}
@@ -344,14 +344,14 @@ function openStep(u){const U=cur.units[u],n=U.phase;if(!U.step||U.step.n!==n){U.
 const curS=()=>ST.review?ST.S:cur.units[ST.u].step;
 function renderPips(S){$('#pips').innerHTML=S.list.map((_,i)=>`<i class="${i<S.res.length?(S.res[i]?'ok':'no'):(i===S.i&&!ST.fb?'now':'')}"></i>`).join('')}
 function renderStep(){const S=curS();
-  $('#stepBadge').textContent=ST.review?'복습':'STEP '+S.n;$('#stepTitle').textContent=ST.review?`틀렸던 문제 다시 도전 ${S.list.length}문제`:S.n===1?`몸풀기 ${S.list.length}문제`:`도전 ${S.list.length}문제`;renderPips(S);
+  $('#stepBadge').textContent=ST.review?'복습':S.n+'단계';$('#stepTitle').textContent=ST.review?`틀렸던 문제 다시 도전 ${S.list.length}문제`:S.n===1?`몸풀기 ${S.list.length}문제`:`도전 ${S.list.length}문제`;renderPips(S);
   const kp=$('#kpStep');
   if(ST.fb){const{p,ok,fast}=ST.fb;
     $('#stepBody').innerHTML=`<div class="qarea">${probHTML(p,String(ST.input),'')}${ok?`<div class="fb ok">${icon('star')}<b>정답!</b><span>${fast?'번개처럼 빨랐어요':'좋아요, 계속 가요'}</span></div>`:`<div class="fb no"><b>아쉬워요</b><span>정답은</span><em>${p.ans}</em></div>${hintHTML(p)}`}<button class="pbtn mint" type="button" id="fbNext">다음 문제</button></div>`;
     $('#fbNext').onclick=()=>stepKey('ok');kp.classList.add('off');kp.hidden=false;return}
   if(S.i>=S.list.length){renderStepResult();return}
   kp.classList.remove('off');kp.hidden=false;const p=S.list[S.i];
-  $('#stepBody').innerHTML=`<div class="qarea">${probHTML(p,ST.input,'live')}<p class="gnote" style="color:#5a5478">${S.i+1}번째 문제 · 답을 누르고 확인!</p><button class="listen" type="button" id="btnListen">문제 듣기</button></div>`;
+  $('#stepBody').innerHTML=`<div class="qarea">${probHTML(p,ST.input,'live')}<p class="gnote" style="color:#5a5478">${S.i+1}번째 문제 · 답을 누르고 확인을 눌러요</p><button class="listen" type="button" id="btnListen">문제 듣기</button></div>`;
   $('#btnListen').onclick=()=>speakP(p,true);speakP(p)}
 const OPN={'+':'plus','−':'minus','×':'times','=':'eq'},OPL={'+':'더하기','−':'빼기','×':'곱하기','=':'는'};
 const opHTML=o=>`<span class="op op-${OPN[o]}" role="img" aria-label="${OPL[o]}"></span>`;
@@ -391,7 +391,7 @@ function renderStepResult(){const S=curS(),c=S.res.reduce((a,b)=>a+b,0),n=S.list
   if(!ST.review){const U=cur.units[ST.u],s=sess(U);if(s&&!S.logged){s['s'+S.n]=[c,n];S.logged=true;touch()}}
   const stars=n===3?c:Math.round(c/n*3);
   $('#kpStep').hidden=true;$('#pips').innerHTML=S.res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('');
-  $('#stepBody').innerHTML=`<div class="result"><span class="big">${c} / ${n}</span><div class="stars">${[0,1,2].map(i=>icon('star',i<stars?'':'off')).join('')}</div><p style="margin:0;font-size:20px">${c===n?callName()+', 모두 맞혔어! 대단해':c>=n/2?callName()+', 잘했어! 다음도 해 볼까?':callName()+', 괜찮아. 하면서 점점 좋아질 거야'}</p><button class="pbtn mint big" type="button" id="btnNextPhase">${ST.review?'처음 화면으로':S.n===1?'STEP 2 도전하기':'STEP 3 게임 고르기!'}</button></div>`;
+  $('#stepBody').innerHTML=`<div class="result"><span class="big">${c} / ${n}</span><div class="stars">${[0,1,2].map(i=>icon('star',i<stars?'':'off')).join('')}</div><p style="margin:0;font-size:20px">${c===n?callName()+', 모두 맞혔어! 대단해':c>=n/2?callName()+', 잘했어! 다음도 해 볼까?':callName()+', 괜찮아. 하면서 점점 좋아질 거야'}</p><button class="pbtn mint big" type="button" id="btnNextPhase">${ST.review?'처음 화면으로':S.n===1?'2단계 도전하기':'3단계 게임 고르기'}</button></div>`;
   $('#btnNextPhase').onclick=stepContinue;if(c===n)SFX.win()}
 function stepContinue(){if(ST.review){ST=null;flush();renderUnits();show('units');return}const u=ST.u,U=cur.units[u],S=U.step;
   if(S.n===1){U.phase=2;U.step=null;touch();openStep(u);return}
@@ -684,7 +684,7 @@ function showPicker(u){PU=u;const U=cur.units[u];setUnitLabel(u);show('pick');
   const box=$('#pickCards');box.innerHTML='';
   UGAMES[u].forEach((id,i)=>{const G0=GAMES[id],a=(U.arc||{})[id],g=U.game||{};const c=document.createElement('div');c.className='pp ucard'+(i===0?' feature':'');
     const extra=id==='dun'?`${(g.best||0)}층까지 클리어`:id==='race'?`트랙 ${g.track||1}`:id==='mole'?`라운드 ${g.round||1}`:a&&a.best?`최고 점수 ${a.best}`:'처음 도전';
-    c.innerHTML=`<canvas class="ic pix" width="48" height="36"></canvas><div class="uinfo"><span class="tag">STEP 3${U.last===id?' · 지난번에 한 게임':''}</span><h3>${G0.n}</h3><p class="st">${G0.d}</p><p class="st"><b>${extra}</b></p><div class="bt"><button class="pbtn mint" type="button">${U.last===id?'이어서 하기':'시작하기'}</button></div></div>`;
+    c.innerHTML=`<canvas class="ic pix" width="48" height="36"></canvas><div class="uinfo"><span class="tag">3단계${U.last===id?' · 지난번에 한 게임':''}</span><h3>${G0.n}</h3><p class="st">${G0.d}</p><p class="st"><b>${extra}</b></p><div class="bt"><button class="pbtn mint" type="button">${U.last===id?'이어서 하기':'시작하기'}</button></div></div>`;
     c.querySelector('button').onclick=()=>launch(u,id);box.appendChild(c);drawGameIcon(c.querySelector('canvas'),id)})}
 function launch(u,id){const U=cur.units[u];U.last=id;PU=u;touch();rtReset();paused=false;ov.hidden=true;
   if(id==='dun'){openLobby();return}
@@ -865,7 +865,7 @@ const Pair={
 /* ================= quitting ================= */
 $('#btnQuit').onclick=async()=>{stopLoop();ov.hidden=true;paused=false;G=null;
   if(SCR==='units'){await flush();cur=null;show('title');return}
-  await flush();const tn=UNITS.reduce((s,u)=>s+(((cur.units[u].daily||{})[today()]||[0])[0]),0);toast(tn?`오늘 ${tn}문제를 풀었어요. 저장했으니 다음에 이어서 해요!`:'저장했어요! 다음에 이어서 할 수 있어요');renderUnits();show('units')};
+  await flush();const tn=UNITS.reduce((s,u)=>s+(((cur.units[u].daily||{})[today()]||[0])[0]),0);toast(tn?`오늘 ${tn}문제를 풀었어요. 저장했으니 다음에 이어서 해요.`:'저장했어요. 다음에 이어서 할 수 있어요');renderUnits();show('units')};
 
 /* ================= keyboard ================= */
 document.addEventListener('keydown',e=>{
@@ -960,9 +960,9 @@ function dashStudent(){const L=studentsList();if(!L.length)return EMPTY;if(!DASH
     const ev=evalText(u,U),tid='ev-'+u;
     return`<div class="dcard ucardd"><div class="uh"><h2>${UNAME[u]}</h2>${gchip(g)}</div>
       <div class="minis"><div class="mini"><span>최근 정확도</span><b>${pct(g.acc)}</b></div><div class="mini"><span>쓰기 평균 시간</span><b>${kt!=null?kt.toFixed(1)+'초':'—'}</b></div><div class="mini"><span>누적 문제</span><b>${tot}</b></div><div class="mini"><span>오늘</span><b>${td?td[1]+'/'+td[0]:'—'}</b></div></div>
-      <p class="dnote">도달 수준: <b>${esc(reachedText(u,U))}</b> · 누적 정확도 ${tot?Math.round(totc/tot*100)+'%':'—'} · 현재 위치: ${U.phase===0?'대기':U.phase<3?'STEP '+U.phase:'게임'}</p>
+      <p class="dnote">도달 수준: <b>${esc(reachedText(u,U))}</b> · 누적 정확도 ${tot?Math.round(totc/tot*100)+'%':'—'} · 현재 위치: ${U.phase===0?'대기':U.phase<3?U.phase+'단계':'게임'}</p>
       <p class="dnote">게임 기록: ${UGAMES[u].map(id=>{const a=(U.arc||{})[id],g=U.game||{};return GAMES[id].n+' '+(id==='dun'?(g.best||0)+'층':id==='race'?'트랙 '+(g.track||1):id==='mole'?'라운드 '+(g.round||1):(a?a.best:0)+'점')}).join(' · ')}</p>
-      <h3>단계 평가 기록</h3><div class="tblwrap"><table><thead><tr><th>날짜</th><th>STEP 1 (4문제)</th><th>STEP 2 (6문제)</th><th>게임 정답</th></tr></thead><tbody>${ses||'<tr><td colspan="4">기록 없음</td></tr>'}</tbody></table></div>
+      <h3>단계 평가 기록</h3><div class="tblwrap"><table><thead><tr><th>날짜</th><th>1단계 (4문제)</th><th>2단계 (6문제)</th><th>게임 정답</th></tr></thead><tbody>${ses||'<tr><td colspan="4">기록 없음</td></tr>'}</tbody></table></div>
       <h3>${u==='mul'?'단별 정확도':'유형별 정확도'}</h3>${skillBars(u,U)}
       ${u==='mul'?`<h3>곱셈구구 표 (정확도 %)</h3><div style="overflow-x:auto">${heatHTML(U.skills||{})}</div>`:''}
       <h3>오류 유형</h3><div class="errs">${errs}</div>
