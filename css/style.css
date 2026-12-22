@@ -388,3 +388,33 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .chks{display:flex;flex-wrap:wrap;gap:6px 14px;padding-top:8px}
 .form .chk{font-weight:400;padding:0;display:inline-flex;gap:5px;align-items:center;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+
+/* ---- 2026-12: 화면을 넓게 쓰고, 좁은 화면에서도 시작 단추가 늘 보이게 ---- */
+.ucard .bt .pbtn:first-child{flex:1;min-height:64px}
+@media (min-width:900px) and (min-height:600px){
+  .numgrid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px}
+  .numgrid button{min-height:96px;justify-content:center}
+  .numgrid button b{font-size:26px}
+  .numgrid button span{font-size:18px}
+  #scr-step>.panel{min-height:calc(100dvh - 130px);display:flex;flex-direction:column}
+  #stepBody{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .qarea{gap:24px}
+  .qarea .hz{font-size:clamp(44px,6vw,76px)}
+  .qarea .vert{font-size:clamp(44px,5.6vw,68px)}
+  .hint{font-size:21px}
+  #scr-step .key{min-height:calc((100dvh - 160px)/4)}
+  #scr-step .gnote{font-size:19px}
+  .ucard .ic,.ucard.feature .ic{max-width:min(100%,calc((100dvh - 625px)*4/3));min-width:140px}
+  .mission{padding:12px 20px}
+}
+/* 휴대폰: 게임 안내 창을 게임 칸이 아니라 화면 가운데에 띄움 (시작 단추가 잘리던 문제) */
+@media (max-width:899px){
+  .overlay{position:fixed;z-index:20}
+}
+@media (max-width:620px){
+  .topbar .save b{display:none}
+  .topbar .pbtn.sm{font-size:13px;padding:4px 7px;min-height:40px}
+  .tbr{gap:5px}
+  .hello{font-size:24px}
+}
+.overlay .pbtn{min-height:72px;min-width:160px;font-size:24px}

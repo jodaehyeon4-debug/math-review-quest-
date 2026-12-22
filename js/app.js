@@ -281,14 +281,14 @@ function renderUnits(){
   renderMission();const box=$('#unitCards');box.innerHTML='';
   const order=['mul','add','sub'];
   const desc={mul:'곱셈 던전 · 구구 짝꿍 · 셈 비',add:'덧셈 레이스 · 합 블록 · 셈 비 · 개구리 수직선',sub:'뺄셈 두더지 · 셈 비 · 개구리 수직선'};
-  for(const u of order){const U=cur.units[u];const c=document.createElement('div');c.className='pp ucard'+(u==='mul'?' feature':'');
-    c.innerHTML=`<canvas class="ic pix" width="48" height="36"></canvas><div class="uinfo"><span class="tag">${u.toUpperCase()}</span><h3>${UNAME[u]} 복습</h3>${focusLabel(u)?`<span class="ftag">선생님 과제 · ${esc(focusLabel(u))}</span>`:''}<p class="st">${desc[u]}</p><p class="st"><b>${esc(unitStatus(u))}</b>${(U.daily||{})[today()]?` · 오늘 ${U.daily[today()][0]}문제`:''}</p><div class="bt"></div></div>`;
+  for(const u of order){const U=cur.units[u];const c=document.createElement('div');c.className='pp ucard'+(u==='mul'?' feature':'');c.dataset.unit=u;
+    c.innerHTML=`<canvas class="ic pix" width="48" height="36"></canvas><div class="uinfo"><h3>${UNAME[u]} 복습</h3>${focusLabel(u)?`<span class="ftag">선생님 과제 · ${esc(focusLabel(u))}</span>`:''}<p class="st">${desc[u]}</p><p class="st"><b>${esc(unitStatus(u))}</b>${(U.daily||{})[today()]?` · 오늘 ${U.daily[today()][0]}문제`:''}</p><div class="bt"></div></div>`;
     const bt=c.querySelector('.bt');
     const mk=(t,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='pbtn '+cls;b.textContent=t;b.onclick=fn;bt.appendChild(b)};
     if(U.phase>0){mk('이어하기','mint',()=>resumeUnit(u));mk('처음부터','',()=>startUnit(u))}else mk('시작하기','mint',()=>startUnit(u));
     box.appendChild(c);drawUnitIcon(c.querySelector('canvas'),u)}
   const rv=reviewKeys().length,rc=document.createElement('div');rc.className='pp ucard review';
-  rc.innerHTML=`<canvas class="ic pix" width="48" height="36"></canvas><div class="uinfo"><span class="tag">REVIEW</span><h3>복습 상자</h3><p class="st">${rv?`틀렸던 문제 ${rv}가지를 새 숫자로 다시 풀어요`:'아직 틀린 문제가 없어요. 문제를 풀다 틀리면 여기에 모여요'}</p><div class="bt"><button class="pbtn sky" type="button" ${rv?'':'disabled'}>복습 5문제 풀기</button></div></div>`;
+  rc.innerHTML=`<canvas class="ic pix" width="48" height="36"></canvas><div class="uinfo"><h3>복습 상자</h3><p class="st">${rv?`틀렸던 문제 ${rv}가지를 새 숫자로 다시 풀어요`:'아직 틀린 문제가 없어요. 문제를 풀다 틀리면 여기에 모여요'}</p><div class="bt"><button class="pbtn sky" type="button" ${rv?'':'disabled'}>복습 5문제 풀기</button></div></div>`;
   rc.querySelector('button').onclick=openReview;box.appendChild(rc);drawChest(rc.querySelector('canvas'))}
 function drawChest(c){const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#2c4a7a';x.fillRect(0,0,48,36);x.fillStyle='#1d1938';x.fillRect(11,11,26,20);x.fillStyle='#b8733a';x.fillRect(12,12,24,18);x.fillStyle='#8a5226';x.fillRect(12,19,24,2);x.fillStyle='#ffc93c';x.fillRect(22,18,4,5);x.fillStyle='#ffe27a';[[8,6],[38,8],[30,4],[16,5]].forEach(([a,b])=>x.fillRect(a,b,2,2))}
 function todayTotal(){if(!cur)return 0;const d=today();return UNITS.reduce((s,u)=>s+(((cur.units[u].daily||{})[d]||[0])[0]),0)}

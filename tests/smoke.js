@@ -48,7 +48,7 @@ async function doStep(){for(let i=0;i<16;i++){if(!visible('scr-step'))return;if(
   click(d.querySelector('#numGrid button'));await sleep(3300);
   log('units visible '+visible('scr-units')+' hello="'+$('#hello').textContent+'"');
   for(const u of ['mul','add','sub']){
-    const cards=[...d.querySelectorAll('#unitCards .ucard')];const card=cards.find(c=>c.querySelector('.tag').textContent===u.toUpperCase());
+    const cards=[...d.querySelectorAll('#unitCards .ucard')];const card=cards.find(c=>c.dataset.unit===u);
     click(btnByText('시작하기',card)||btnByText('처음부터',card));await sleep(50);
     await doStep();await doStep();await doStep();
     log(u+' picker visible '+visible('scr-pick'));
@@ -71,7 +71,7 @@ async function doStep(){for(let i=0;i<16;i++){if(!visible('scr-step'))return;if(
     click($('#btnQuit'));await sleep(80);
   }
   // dungeon lobby + training + pet detail
-  const mc=[...d.querySelectorAll('#unitCards .ucard')].find(c=>c.querySelector('.tag').textContent==='MUL');click(btnByText('이어하기',mc));await sleep(80);
+  const mc=[...d.querySelectorAll('#unitCards .ucard')].find(c=>c.dataset.unit==='mul');click(btnByText('이어하기',mc));await sleep(80);
   if(visible('scr-game')){click($('#btnSwitch'));await sleep(60);click(d.querySelector('#pickCards .ucard button'));await sleep(60)}
   log('lobby '+visible('scr-dlobby')+' tiles='+d.querySelectorAll('.ftile').length+' pets='+d.querySelectorAll('.pet').length);
   click(d.querySelectorAll('.pet')[0]);await sleep(30);if($('#btnTrain')){click($('#btnTrain'));await sleep(60);await pressOv();await sleep(300);log('train mode game '+visible('scr-game'))}
@@ -91,7 +91,7 @@ async function doStep(){for(let i=0;i<16;i++){if(!visible('scr-step'))return;if(
   if(!rb.disabled){click(rb);await sleep(50);log('step badge='+$('#stepBadge').textContent);for(let i=0;i<12;i++){if($('#btnNextPhase')){click($('#btnNextPhase'));break}if($('#fbNext')){click($('#fbNext'));await sleep(10);continue}if($('#btnListen'))click($('#btnListen'));key('4');key('Enter');await sleep(10)}await sleep(40);log('after review units='+visible('scr-units'))}
   click($('#btnRead'));log('read btn='+$('#btnRead').textContent);
   click($('#btnMe'));await sleep(40);log('me cards='+d.querySelectorAll('#meGrid .mecard').length);click($('#btnMeBack'));await sleep(30);
-  const ac=[...d.querySelectorAll('#unitCards .ucard')].find(c=>c.querySelector('.tag').textContent==='ADD');click(btnByText('처음부터',ac));await sleep(30);
+  const ac=[...d.querySelectorAll('#unitCards .ucard')].find(c=>c.dataset.unit==='add');click(btnByText('처음부터',ac));await sleep(30);
   for(let j=0;j<30;j++){if(visible('scr-pick'))break;if($('#btnNextPhase')){click($('#btnNextPhase'));await sleep(30);continue}if($('#fbNext')){click($('#fbNext'));await sleep(10);continue}key('9');key('Enter');await sleep(10)}
   log('focus step done, picker='+visible('scr-pick'));click(d.querySelector('#pickCards .ucard button'));await sleep(50);await pressOv();await sleep(600);
   const lb=d.querySelector('#banner [data-listen]');if(lb)click(lb);log('race banner='+$('#banner').textContent.replace(/\s+/g,' ').slice(0,40));
