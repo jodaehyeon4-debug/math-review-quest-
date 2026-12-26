@@ -324,7 +324,7 @@ function record(u,p,given,ok,ms,mode){
 
 /* ================= screens ================= */
 let SCR='title';
-function show(name){SCR=name;$$('.screen').forEach(s=>s.hidden=s.id!=='scr-'+name);
+function show(name){SCR=name;document.body.dataset.scr=name;$$('.screen').forEach(s=>s.hidden=s.id!=='scr-'+name);
   $('#topbar').hidden=!cur||!['units','step','game','dlobby','pick','me'].includes(name);$('#btnSwitch').hidden=!['game','dlobby'].includes(name);
   document.body.classList.toggle('paper',name==='dash');$('#app').classList.toggle('wide',name==='dash');
   if(name!=='game'){stopLoop();G=null}
@@ -336,10 +336,10 @@ function setUnitLabel(u){$('#tbUnit').textContent=u?UNAME[u]+' 복습':''}
 /* ---------- title ---------- */
 const tcv=$('#titleCv'),tctx=tcv.getContext('2d');tctx.setTransform(2,0,0,2,0,0);let titleRAF=null;
 function startTitle(){stopTitle();const t0=performance.now();
-  const stars=Array.from({length:26},()=>[R(0,191),R(0,40)]);
-  const frame=now=>{const t=(now-t0)/1000;tctx.imageSmoothingEnabled=false;tctx.drawImage(scn('night'),0,160,384,128,0,0,192,64);
-    tctx.fillStyle='#ffffff';stars.forEach(([x,y],i)=>{if(y<16&&(Math.floor(t*2)+i)%5)tctx.fillRect(x,y,1,1)});
-    const off=(t*22)%240;const X=v=>((v+off)%240)-40;
+  const frame=now=>{const t=(now-t0)/1000;tctx.imageSmoothingEnabled=false;tctx.clearRect(0,0,384,64);
+    tctx.fillStyle='rgba(20,38,40,.45)';
+    const off=(t*22)%424;const X=v=>((v*1.77+off)%424)-40;
+    [[0,16],[40,14],[90,12],[116,14],[172,16]].forEach(([v,w])=>tctx.fillRect(Math.round(X(v))+1,53,w,2));
     const bob=k=>Math.round(Math.sin(t*6+k)*1.2);
     drawSpr(tctx,'car',X(0),40+bob(0),1,{m:'#ff6f59'});
     drawSpr(tctx,'mole',X(40),41+bob(1),1,{m:'#9a6b4f',l:'#c99777'});
@@ -347,7 +347,6 @@ function startTitle(){stopTitle();const t0=performance.now();
     drawSpr(tctx,'slime',X(116),42+bob(3),1,MPAL.slime[0]);
     drawSpr(tctx,'bat',X(140),24+bob(4)*2,1,MPAL.bat[0]);
     drawSpr(tctx,'dragon',X(172),40+bob(5),1,MPAL.dragon[3]);
-    drawTxt(tctx,'2x3=6',X(60)+2,10,1,'#ffc93c');drawTxt(tctx,'8+5',X(10),14,1,'#69bfff');drawTxt(tctx,'14-6',X(150),8,1,'#45c98f');
     if(!RM)titleRAF=requestAnimationFrame(frame)};
   titleRAF=requestAnimationFrame(frame)}
 function stopTitle(){if(titleRAF)cancelAnimationFrame(titleRAF);titleRAF=null}

@@ -425,3 +425,19 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   #scr-game.withpad .gnote{padding:8px 12px;font-size:16px;line-height:1.35}
 }
 .ucard .tag{font-family:var(--f-kr);font-size:15px}
+
+/* ===== 도트 밤 마을 배경 ===== 그림은 tools/bg-night.py가 만듦. 첫 화면은 밝게, 문제를 풀 때는 어둡게 */
+body{background:#14123a}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(bg-night.png) 50% 100%/cover no-repeat;image-rendering:pixelated}
+body:not([data-scr=title]):not([data-scr=who])::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(20,17,56,.62)}
+body.paper::before,body.paper::after{display:none}
+body.paper{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+#titleCv{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);width:max(100vw,900px);max-width:none;height:auto;aspect-ratio:6/1;border:0;background:none;z-index:-1;pointer-events:none}
+#scr-title{padding-top:clamp(20px,9vh,90px)}
+.logo .l2{font-size:clamp(52px,11vw,104px);text-shadow:0 5px 0 #a86a08,0 10px 0 var(--ink)}
+.logo .l3{text-shadow:0 5px 0 #2a6fb0,0 10px 0 var(--ink)}
+#scr-title .lead,#scr-title .conn,#scr-title .linkbtn{color:#fff6dc;text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink)}
+#scr-who{padding-top:clamp(0px,8vh,80px)}
+.numgrid button{min-height:84px;justify-content:center}.numgrid button b{font-size:24px}
+#scr-title .conn{position:fixed;left:0;right:0;bottom:10px;max-width:none;text-align:center}
+.numgrid button span:empty{display:none}
